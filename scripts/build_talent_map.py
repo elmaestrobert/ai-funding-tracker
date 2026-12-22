@@ -27,7 +27,9 @@ def main():
     if errors:
         raise SystemExit("\n".join(errors))
 
-    data = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    # The page does not use these fields, and empty ones only add weight.
+    slim = [{k: v for k, v in r.items() if k not in ("id", "source_type") and v not in (None, "")} for r in rows]
+    data = json.dumps(slim, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = ROOT / "talent-map.html"
     html = page.read_text(encoding="utf-8")
     html, n = re.subn(r"(var DATA=/\*DATA\*/).*?(/\*END\*/;)", lambda m: m[1] + data + m[2], html, count=1, flags=re.S)
